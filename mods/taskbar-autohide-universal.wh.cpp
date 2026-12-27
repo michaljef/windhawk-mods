@@ -2,7 +2,7 @@
 // @id              taskbar-autohide-universal
 // @name            Smart Taskbar Auto-hide
 // @description     Auto-hide the taskbar only when needed, re-hide it after notifications, show it with a keyboard shortcut, and change the animation speed
-// @version         1.0
+// @version         1.1
 // @author          michaljef
 // @github          https://github.com/michaljef
 // @homepage        https://michaljef.pages.dev
@@ -56,14 +56,20 @@ One mod for four things around the taskbar.
 The taskbar hides only when a window needs the space: maximized, fullscreen or
 overlapping the taskbar. Otherwise it stays visible.
 
+![Smart auto-hide](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Autohide.webp)
+
 ## Notifications
 When a background window flashes, Windows keeps the taskbar shown until you
 switch to that app. This mod can hide it again after a delay. Apps you mark as
 important keep it shown, as before.
 
+![Notification handling](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Notification-Autohide.webp)
+
 ## Keyboard shortcut
 Shows the taskbar above all windows, including fullscreen ones, either while the
 keys are held or as a toggle.
+
+![Keyboard shortcut](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Shortcut-Preview.webp)
 
 In toggle mode, the taskbar can turn itself off again, GNOME-like: by default
 as soon as you switch to, click or drop something on a window that needs the
@@ -72,6 +78,33 @@ space. Working in a window which doesn't reach the taskbar keeps it shown.
 ## Animation speed
 Optionally makes the taskbar slide faster or slower, with a custom frame rate.
 Disabled by default.
+
+![Animation speed](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Autohide-Speed.webp)
+
+## Timing and mouse (optional)
+* **Hide delay** waits before an automatic hide, and is cancelled if the
+  taskbar is needed again. The shortcut and notifications aren't affected.
+* **Show delay** and **mouse sensitivity** control how the mouse reveals a
+  hidden taskbar at the screen edge.
+* **Overlap tolerance** ignores windows which only slightly overlap the taskbar.
+  Maximized and fullscreen windows always hide it.
+
+## Dead zones (optional)
+Areas where the mouse doesn't reveal the taskbar. Each rule is a strip along a
+screen side, a condition and optionally the active application. For example, the
+right 10 px while the left button is held keeps the taskbar away while dragging
+a scroll bar. The keyboard shortcut and notifications aren't affected.
+
+![Deadzone](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Deadzone.webp)
+
+## Monitors and applications (optional)
+Both can override the general settings, with application profiles taking
+precedence over monitor settings. A value of -1 or *Inherit* keeps the general
+one. A monitor is matched by a part of its ID, such as `DEL40F4`. The IDs are
+written to the mod log whenever the settings are loaded. A profile applies its
+mode and tolerance to that application's windows, and its delays while that
+application is active. A profile with a mode also wins over the list of programs
+that don't hide the taskbar.
 
 ## Notes
 * Disable *Taskbar auto-hide when maximized*, *Better Taskbar Autohide*
@@ -84,18 +117,26 @@ Disabled by default.
   focused.
 
 ## Credits
-This mod is a fork that merges three existing mods and adds a few things:
+This mod is a fork that merges three existing mods and adds its own features:
 
 | Part | Based on |
 | --- | --- |
 | Smart auto-hide | [Taskbar auto-hide when maximized](https://windhawk.net/mods/taskbar-auto-hide-when-maximized) by [m417z](https://github.com/m417z) |
 | Notifications | [Better Taskbar Autohide](https://windhawk.net/mods/taskbar-autohide-better) by [Cirn09](https://github.com/Cirn09) |
 | Animation speed | [Taskbar auto-hide speed](https://windhawk.net/mods/taskbar-auto-hide-speed) by [m417z](https://github.com/m417z) |
-| Keyboard shortcut | New in this mod |
+| Keyboard shortcut (hold, toggle, automatic toggle reset) | New in this mod |
+| Hide delay and show delay | New in this mod |
+| Mouse reveal sensitivity | New in this mod |
+| Dead zones | New in this mod |
+| Overlap tolerance | New in this mod |
+| Per-monitor settings | New in this mod |
+| Application profiles | New in this mod |
+| All virtual desktops option | New in this mod |
+| Important programs list for notifications | New in this mod |
 
-Changes from the originals: merged settings, important apps list for
-notifications, hold or toggle shortcut, and no support for the old
-(ExplorerPatcher) taskbar.
+Other changes to the original parts: merged settings, reworked notification
+timing to prevent flickering, and no support for the old (ExplorerPatcher)
+taskbar.
 
 Developed by [michaljef](https://michaljef.pages.dev) with the help of Claude
 Sonnet and Claude Code by Anthropic.
@@ -122,6 +163,111 @@ License: GPL v3.
     $name: Programs that don't hide the taskbar
     $description: Process name (mspaint.exe), full path or application ID.
   $name: Smart auto-hide
+- hideDelay:
+  - enabled: false
+    $name: Delay automatic hiding
+  - delayMs: 500
+    $name: Delay (ms)
+  $name: Hide delay
+- showDelay:
+  - enabled: false
+    $name: Delay showing by mouse
+  - delayMs: 300
+    $name: Delay (ms)
+  $name: Show delay
+- mouseSensitivity:
+  - enabled: false
+    $name: Change the edge detection size
+  - edgeSize: 2
+    $name: Edge size (pixels)
+  $name: Mouse reveal sensitivity
+- deadZones:
+  - enabled: false
+    $name: Use dead zones
+  - list:
+    - - side: right
+        $name: Screen side
+        $options:
+        - left: Left
+        - right: Right
+        - top: Top
+        - bottom: Bottom
+        - any: Any side
+      - sizePx: 10
+        $name: Width of the zone (pixels)
+      - condition: leftButton
+        $name: Applies
+        $options:
+        - always: Always
+        - leftButton: While the primary mouse button is held
+        - rightButton: While the secondary mouse button is held
+        - anyButton: While any mouse button is held
+        - fullscreen: While a fullscreen window is active
+      - program: ""
+        $name: Only in this application
+        $description: >-
+          Process name, full path or application ID of the active window. Empty
+          means any.
+    $name: Rules
+  $name: Dead zones
+- threshold:
+  - enabled: false
+    $name: Tolerate a small overlap
+    $description: Applies to the overlap mode only.
+  - thresholdPx: 5
+    $name: Tolerated overlap (pixels)
+  $name: Overlap tolerance
+- virtualDesktops:
+  - mode: currentDesktop
+    $name: Windows to consider
+    $options:
+    - currentDesktop: Current virtual desktop only
+    - allDesktops: All virtual desktops
+  $name: Virtual desktops
+- monitors:
+  - enabled: false
+    $name: Use monitor settings
+  - list:
+    - - id: ""
+        $name: Monitor ID or a part of it
+      - mode: inherit
+        $name: Auto-hide mode
+        $options:
+        - inherit: Inherit
+        - intersected: Maximized or overlapping
+        - maximized: Maximized only
+        - never: Never
+      - hideDelayMs: -1
+        $name: Hide delay (ms)
+      - showDelayMs: -1
+        $name: Show delay (ms)
+      - edgeSize: -1
+        $name: Edge size (pixels)
+      - thresholdPx: -1
+        $name: Tolerated overlap (pixels)
+    $name: Monitors
+  $name: Per-monitor settings
+- profiles:
+  - enabled: false
+    $name: Use application profiles
+  - list:
+    - - program: ""
+        $name: Process name, full path or application ID
+      - mode: inherit
+        $name: Auto-hide mode
+        $options:
+        - inherit: Inherit
+        - intersected: Maximized or overlapping
+        - maximized: Maximized only
+        - never: Never
+      - hideDelayMs: -1
+        $name: Hide delay (ms)
+      - showDelayMs: -1
+        $name: Show delay (ms)
+      - thresholdPx: -1
+        $name: Tolerated overlap (pixels)
+    $name: Profiles
+  $name: Application profiles
 - notifications:
   - behavior: timed
     $name: When a window flashes
@@ -181,14 +327,17 @@ License: GPL v3.
 #include <windhawk_utils.h>
 
 #include <dwmapi.h>
+#include <shobjidl.h>
 
 #include <winrt/base.h>
 
 #include <atomic>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 enum class Mode {
     intersected,
@@ -212,7 +361,57 @@ enum class ToggleReset {
     never,
 };
 
+// -1 means inherit.
+struct Overrides {
+    int mode = -1;
+    int hideDelayMs = -1;
+    int showDelayMs = -1;
+    int edgeSize = -1;
+    int thresholdPx = -1;
+};
+
+struct Config {
+    Mode mode;
+    int hideDelayMs;
+    int showDelayMs;
+    int edgeSize;  // 0 means the Windows default.
+    int thresholdPx;
+    bool hasMonitorEntry;
+};
+
+enum class DeadZoneCondition {
+    always,
+    leftButton,
+    rightButton,
+    anyButton,
+    fullscreen,
+};
+
+enum class Side {
+    left,
+    right,
+    top,
+    bottom,
+    any,
+};
+
+struct DeadZone {
+    Side side;
+    int sizePx;
+    DeadZoneCondition condition;
+    std::unordered_set<std::wstring> programs;  // Empty means any.
+};
+
 struct {
+    std::vector<DeadZone> deadZones;
+    int hideDelayMs;
+    int showDelayMs;
+    int edgeSize;
+    int thresholdPx;
+    bool allDesktops;
+    std::vector<std::pair<std::wstring, Overrides>> monitors;
+    std::unordered_set<std::wstring> profilePrograms;
+    std::unordered_map<std::wstring, Overrides> profiles;
     std::atomic<ToggleReset> toggleReset;
     std::atomic<PeekKey> peekKey;
     std::atomic<bool> toggle;
@@ -273,6 +472,30 @@ static const UINT g_getTaskbarRectRegisteredMsg =
 
 static const UINT g_retryHideRegisteredMsg =
     RegisterWindowMessage(L"Windhawk_RetryHide_" WH_MOD_ID);
+
+static const UINT g_reloadSettingsRegisteredMsg =
+    RegisterWindowMessage(L"Windhawk_ReloadSettings_" WH_MOD_ID);
+
+static const UINT g_mouseRevealRegisteredMsg =
+    RegisterWindowMessage(L"Windhawk_MouseReveal_" WH_MOD_ID);
+
+// Delayed hiding is timed by the helper thread, which posts these messages when
+// due. Timers set on the taskbar window didn't prove reliable.
+static const UINT g_hideDelayElapsedRegisteredMsg =
+    RegisterWindowMessage(L"Windhawk_HideDelayElapsed_" WH_MOD_ID);
+
+static const UINT g_hideRetryRegisteredMsg =
+    RegisterWindowMessage(L"Windhawk_HideRetry_" WH_MOD_ID);
+
+std::mutex g_scheduleMutex;
+std::unordered_map<HWND, DWORD> g_hideDelayDue;
+std::unordered_map<HWND, DWORD> g_hideRetryDue;
+
+// Windows can refuse a hide request and not try again, so it's repeated until
+// the taskbar is gone.
+// Only used by the taskbar thread.
+std::unordered_map<HWND, int> g_hideRetries;
+std::unordered_set<HWND> g_shownByPeek;
 
 static const UINT g_shellHookMsg = RegisterWindowMessage(L"SHELLHOOK");
 
@@ -454,10 +677,11 @@ std::wstring GetWindowAppId(HWND hWnd) {
     return result;
 }
 
-bool IsWindowInList(HWND hWnd,
-                    const std::unordered_set<std::wstring>& programs) {
+std::optional<std::wstring> FindWindowInList(
+    HWND hWnd,
+    const std::unordered_set<std::wstring>& programs) {
     if (programs.empty()) {
-        return false;
+        return std::nullopt;
     }
 
     DWORD resolvedWindowProcessPathLen = 0;
@@ -492,7 +716,7 @@ bool IsWindowInList(HWND hWnd,
 
     if (resolvedWindowProcessPathLen > 0 &&
         programs.contains(resolvedWindowProcessPathUpper)) {
-        return true;
+        return resolvedWindowProcessPathUpper;
     }
 
     if (PCWSTR programFileNameUpper =
@@ -500,7 +724,7 @@ bool IsWindowInList(HWND hWnd,
         programFileNameUpper++;
         if (*programFileNameUpper &&
             programs.contains(programFileNameUpper)) {
-            return true;
+            return programFileNameUpper;
         }
     }
 
@@ -509,18 +733,161 @@ bool IsWindowInList(HWND hWnd,
                   appId.length(), appId.data(), appId.length(), nullptr,
                   nullptr, 0);
     if (programs.contains(appId.c_str())) {
-        return true;
+        return appId.c_str();
     }
 
-    return false;
+    return std::nullopt;
+}
+
+bool IsWindowInList(HWND hWnd,
+                    const std::unordered_set<std::wstring>& programs) {
+    return FindWindowInList(hWnd, programs).has_value();
+}
+
+const Overrides* FindProfile(HWND hWnd) {
+    auto program = FindWindowInList(hWnd, g_settings.profilePrograms);
+    if (!program) {
+        return nullptr;
+    }
+
+    auto it = g_settings.profiles.find(*program);
+    return it != g_settings.profiles.end() ? &it->second : nullptr;
+}
+
+void ToUpper(std::wstring* text) {
+    if (!text->empty()) {
+        CharUpperBuff(text->data(), static_cast<DWORD>(text->length()));
+    }
+}
+
+// The device name and the device interface path, which stays the same when
+// monitors are reconnected to the same port.
+std::wstring GetMonitorId(HMONITOR monitor) {
+    MONITORINFOEX info{};
+    info.cbSize = sizeof(info);
+    if (!GetMonitorInfo(monitor, &info)) {
+        return L"";
+    }
+
+    std::wstring id = info.szDevice;
+    DISPLAY_DEVICE device{.cb = sizeof(DISPLAY_DEVICE)};
+    if (EnumDisplayDevices(info.szDevice, 0, &device,
+                           EDD_GET_DEVICE_INTERFACE_NAME)) {
+        id += L" ";
+        id += device.DeviceID;
+    }
+
+    ToUpper(&id);
+    return id;
+}
+
+void ApplyOverrides(Config* config, const Overrides& o) {
+    if (o.mode >= 0) {
+        config->mode = static_cast<Mode>(o.mode);
+    }
+    if (o.hideDelayMs >= 0) {
+        config->hideDelayMs = o.hideDelayMs;
+    }
+    if (o.showDelayMs >= 0) {
+        config->showDelayMs = o.showDelayMs;
+    }
+    if (o.edgeSize >= 0) {
+        config->edgeSize = o.edgeSize;
+    }
+    if (o.thresholdPx >= 0) {
+        config->thresholdPx = o.thresholdPx;
+    }
+}
+
+Config GetMonitorConfig(HMONITOR monitor) {
+    Config config{g_settings.mode,        g_settings.hideDelayMs,
+                  g_settings.showDelayMs, g_settings.edgeSize,
+                  g_settings.thresholdPx, false};
+
+    if (!g_settings.monitors.empty()) {
+        std::wstring id = GetMonitorId(monitor);
+        for (const auto& [match, overrides] : g_settings.monitors) {
+            if (id.find(match) != std::wstring::npos) {
+                ApplyOverrides(&config, overrides);
+                config.hasMonitorEntry = true;
+                break;
+            }
+        }
+    }
+
+    return config;
+}
+
+// Delays also follow the profile of the active application.
+Config GetDelayConfig(HMONITOR monitor) {
+    Config config = GetMonitorConfig(monitor);
+
+    HWND hForegroundWnd = GetForegroundWindow();
+    if (hForegroundWnd &&
+        MonitorFromWindow(hForegroundWnd, MONITOR_DEFAULTTONEAREST) ==
+            monitor) {
+        if (const Overrides* profile = FindProfile(hForegroundWnd)) {
+            ApplyOverrides(&config, *profile);
+        }
+    }
+
+    return config;
+}
+
+bool IsOnOtherVirtualDesktop(HWND hWnd) {
+    DWORD cloaked = 0;
+    if (FAILED(DwmGetWindowAttribute(hWnd, DWMWA_CLOAKED, &cloaked,
+                                     sizeof(cloaked))) ||
+        cloaked != DWM_CLOAKED_SHELL) {
+        return false;
+    }
+
+    // IVirtualDesktopManager.
+    constexpr winrt::guid CLSID_Manager{
+        0xaa509086, 0x5ca9, 0x4c25,
+        {0x8f, 0x95, 0x58, 0x9d, 0x3c, 0x07, 0xb4, 0x8a}};
+    constexpr winrt::guid IID_Manager{
+        0xa5cd92ff, 0x29be, 0x454c,
+        {0x8d, 0x04, 0xd8, 0x28, 0x79, 0xfb, 0x3f, 0x1b}};
+
+    bool result = false;
+
+    CO_MTA_USAGE_COOKIE cookie;
+    bool mtaUsageIncreased = SUCCEEDED(CoIncrementMTAUsage(&cookie));
+
+    winrt::com_ptr<IVirtualDesktopManager> manager;
+    if (SUCCEEDED(CoCreateInstance(CLSID_Manager, nullptr, CLSCTX_ALL,
+                                   IID_Manager, manager.put_void()))) {
+        BOOL onCurrent = TRUE;
+        GUID desktopId{};
+        result =
+            SUCCEEDED(manager->IsWindowOnCurrentVirtualDesktop(hWnd,
+                                                               &onCurrent)) &&
+            !onCurrent &&
+            SUCCEEDED(manager->GetWindowDesktopId(hWnd, &desktopId)) &&
+            desktopId.Data1 != 0;
+    }
+
+    manager = nullptr;
+
+    if (mtaUsageIncreased) {
+        CoDecrementMTAUsage(cookie);
+    }
+
+    return result;
 }
 
 bool CanHideTaskbarForWindow(HWND hWnd,
                              HMONITOR monitor,
                              const MONITORINFO* monitorInfo,
                              const RECT* taskbarRect) {
-    if (!IsWindowVisible(hWnd) || IsWindowCloaked(hWnd) || IsIconic(hWnd) ||
+    if (!IsWindowVisible(hWnd) || IsIconic(hWnd) ||
         (GetWindowLong(hWnd, GWL_EXSTYLE) & WS_EX_NOACTIVATE)) {
+        return false;
+    }
+
+    if (IsWindowCloaked(hWnd) &&
+        !(g_settings.allDesktops && IsOnOtherVirtualDesktop(hWnd))) {
         return false;
     }
 
@@ -528,8 +895,20 @@ bool CanHideTaskbarForWindow(HWND hWnd,
         return false;
     }
 
-    // Check this after the other checks, as it's the most expensive one.
-    if (IsWindowInList(hWnd, g_settings.excludedPrograms)) {
+    Config config = GetMonitorConfig(monitor);
+
+    // Check this after the other checks, as these are the most expensive ones.
+    const Overrides* profile = FindProfile(hWnd);
+    if ((!profile || profile->mode < 0) &&
+        IsWindowInList(hWnd, g_settings.excludedPrograms)) {
+        return false;
+    }
+
+    if (profile) {
+        ApplyOverrides(&config, *profile);
+    }
+
+    if (config.mode == Mode::never) {
         return false;
     }
 
@@ -564,11 +943,26 @@ bool CanHideTaskbarForWindow(HWND hWnd,
     // maximized, as they occupy the whole monitor height. Still check for
     // intersection, as a window can also just occupy the upper side of the
     // screen (e.g. Win+left, Win+up).
-    if (g_settings.mode == Mode::intersected ||
-        (g_settings.mode == Mode::maximized && isWindowArranged)) {
+    if (config.mode == Mode::intersected ||
+        (config.mode == Mode::maximized && isWindowArranged)) {
         RECT intersectRect;
         if (IntersectRect(&intersectRect, &windowRect, taskbarRect)) {
-            return true;
+            if (config.mode != Mode::intersected) {
+                return true;
+            }
+
+            // Measure the overlap across the taskbar.
+            bool horizontal = taskbarRect->right - taskbarRect->left >=
+                              taskbarRect->bottom - taskbarRect->top;
+            int overlap = horizontal
+                              ? intersectRect.bottom - intersectRect.top
+                              : intersectRect.right - intersectRect.left;
+            int thickness = horizontal ? taskbarRect->bottom - taskbarRect->top
+                                       : taskbarRect->right - taskbarRect->left;
+            int threshold = config.thresholdPx < thickness
+                                ? config.thresholdPx
+                                : thickness - 1;
+            return overlap > threshold;
         }
     }
 
@@ -580,12 +974,14 @@ bool ShouldKeepTaskbarShown(HMONITOR monitor) {
         return true;
     }
 
-    if (g_settings.primaryMonitorOnly &&
+    Config config = GetMonitorConfig(monitor);
+
+    if (g_settings.primaryMonitorOnly && !config.hasMonitorEntry &&
         monitor != MonitorFromPoint({0, 0}, MONITOR_DEFAULTTOPRIMARY)) {
         return false;
     }
 
-    if (g_settings.mode == Mode::never) {
+    if (config.mode == Mode::never && g_settings.profiles.empty()) {
         return true;
     }
 
@@ -619,7 +1015,6 @@ bool ShouldKeepTaskbarShown(HMONITOR monitor) {
             return TRUE;
         }
 
-        Wh_Log(L"Can hide taskbar for window %p", hWnd);
         return FALSE;
     };
 
@@ -660,6 +1055,137 @@ void UpdatePeekZOrder(HWND hWnd) {
         }
 
         RemoveProp(hWnd, kPeekProp);
+    }
+}
+
+void Schedule(std::unordered_map<HWND, DWORD>* schedule,
+              HWND hWnd,
+              DWORD delayMs) {
+    std::lock_guard<std::mutex> guard(g_scheduleMutex);
+    (*schedule)[hWnd] = GetTickCount() + delayMs;
+}
+
+bool IsScheduled(const std::unordered_map<HWND, DWORD>& schedule, HWND hWnd) {
+    std::lock_guard<std::mutex> guard(g_scheduleMutex);
+    return schedule.contains(hWnd);
+}
+
+bool Unschedule(std::unordered_map<HWND, DWORD>* schedule, HWND hWnd) {
+    std::lock_guard<std::mutex> guard(g_scheduleMutex);
+    return schedule->erase(hWnd) > 0;
+}
+
+// Runs on the helper thread.
+void PostDueHideMessages() {
+    std::lock_guard<std::mutex> guard(g_scheduleMutex);
+    DWORD now = GetTickCount();
+
+    auto post = [now](std::unordered_map<HWND, DWORD>& schedule, UINT msg) {
+        for (auto& [hWnd, due] : schedule) {
+            if ((int)(now - due) >= 0) {
+                PostMessage(hWnd, msg, 0, 0);
+                // Posted again unless the taskbar thread removes the entry.
+                due = now + 500;
+            }
+        }
+    };
+
+    post(g_hideDelayDue, g_hideDelayElapsedRegisteredMsg);
+    post(g_hideRetryDue, g_hideRetryRegisteredMsg);
+}
+
+void StopHideRetry(HWND hWnd) {
+    g_hideRetries.erase(hWnd);
+    Unschedule(&g_hideRetryDue, hWnd);
+}
+
+void OnHideRetryTimer(void* key, HWND hWnd, HMONITOR monitor) {
+    MONITORINFO mi{.cbSize = sizeof(MONITORINFO)};
+    RECT rect{}, visible{};
+    if (g_taskbarsKeptShown.contains(key) || !GetMonitorInfo(monitor, &mi) ||
+        !GetWindowRect(hWnd, &rect) ||
+        !IntersectRect(&visible, &rect, &mi.rcMonitor) ||
+        visible.right - visible.left <= 8 ||
+        visible.bottom - visible.top <= 8) {
+        // Needed again, or already hidden.
+        StopHideRetry(hWnd);
+        return;
+    }
+
+    // Don't count attempts while the user is at the taskbar.
+    POINT pt;
+    HWND hForegroundWnd = GetForegroundWindow();
+    if ((GetCursorPos(&pt) && PtInRect(&visible, pt)) ||
+        (hForegroundWnd && IsTaskbarWindow(hForegroundWnd))) {
+        return;
+    }
+
+    int attempt = ++g_hideRetries[hWnd];
+    size_t flashing;
+    {
+        std::lock_guard<std::mutex> guard(g_flashMutex);
+        flashing = g_flashing.size();
+    }
+
+    Wh_Log(L"Hide retry %d, foreground %p, flashing windows %d", attempt,
+           hForegroundWnd, (int)flashing);
+    SetTimer(hWnd, kTrayUITimerHide, 0, nullptr);
+
+    if (attempt >= 20) {
+        StopHideRetry(hWnd);
+    }
+}
+
+// Applies the wanted state to a taskbar, delaying automatic hiding if set. Runs
+// on the taskbar thread.
+template <typename Unhide>
+void UpdateTaskbarShownState(void* key,
+                             HWND hWnd,
+                             HMONITOR monitor,
+                             bool delayElapsed,
+                             Unhide unhide) {
+    bool keepShown = ShouldKeepTaskbarShown(monitor);
+    bool keptShown = g_taskbarsKeptShown.contains(key);
+
+    if (keepShown) {
+        StopHideRetry(hWnd);
+
+        Unschedule(&g_hideDelayDue, hWnd);
+
+        if (g_peekActive) {
+            g_shownByPeek.insert(hWnd);
+        } else {
+            g_shownByPeek.erase(hWnd);
+        }
+
+        if (!keptShown) {
+            Wh_Log(L"> keepShown=1");
+            g_taskbarsKeptShown[key] = hWnd;
+            unhide();
+        }
+    } else if (keptShown) {
+        // Releasing the shortcut hides right away.
+        int delay = g_shownByPeek.contains(hWnd)
+                        ? 0
+                        : GetDelayConfig(monitor).hideDelayMs;
+
+        if (delay > 0 && !delayElapsed) {
+            if (!IsScheduled(g_hideDelayDue, hWnd)) {
+                Wh_Log(L"Hiding in %d ms", delay);
+                Schedule(&g_hideDelayDue, hWnd, delay);
+            }
+            return;
+        }
+
+        Unschedule(&g_hideDelayDue, hWnd);
+        g_shownByPeek.erase(hWnd);
+
+        Wh_Log(L"> keepShown=0");
+        g_taskbarsKeptShown.erase(key);
+        SetTimer(hWnd, kTrayUITimerHide, 0, nullptr);
+
+        g_hideRetries[hWnd] = 0;
+        Schedule(&g_hideRetryDue, hWnd, 500);
     }
 }
 
@@ -811,11 +1337,12 @@ using CSecondaryTray__Unhide_t = void(WINAPI*)(void* pThis,
 CSecondaryTray__Unhide_t CSecondaryTray__Unhide_Original;
 
 bool ShouldBlockUnhide(int unhideRequest);
+bool ShouldBlockMouseUnhide();
 
 void WINAPI TrayUI_Unhide_Hook(void* pThis,
                                int trayUnhideFlags,
                                int unhideRequest) {
-    if (!ShouldBlockUnhide(unhideRequest)) {
+    if (!ShouldBlockUnhide(unhideRequest) && !ShouldBlockMouseUnhide()) {
         TrayUI_Unhide_Original(pThis, trayUnhideFlags, unhideRequest);
     }
 }
@@ -823,7 +1350,7 @@ void WINAPI TrayUI_Unhide_Hook(void* pThis,
 void WINAPI CSecondaryTray__Unhide_Hook(void* pThis,
                                         int trayUnhideFlags,
                                         int unhideRequest) {
-    if (!ShouldBlockUnhide(unhideRequest)) {
+    if (!ShouldBlockUnhide(unhideRequest) && !ShouldBlockMouseUnhide()) {
         CSecondaryTray__Unhide_Original(pThis, trayUnhideFlags, unhideRequest);
     }
 }
@@ -835,6 +1362,8 @@ using TrayUI_WndProc_t = LRESULT(WINAPI*)(void* pThis,
                                           LPARAM lParam,
                                           bool* flag);
 TrayUI_WndProc_t TrayUI_WndProc_Original;
+void LoadSettings();
+
 LRESULT WINAPI TrayUI_WndProc_Hook(void* pThis,
                                    HWND hWnd,
                                    UINT Msg,
@@ -864,6 +1393,14 @@ LRESULT WINAPI TrayUI_WndProc_Hook(void* pThis,
         } else {
             SetRectEmpty(rect);
         }
+    } else if (Msg == g_reloadSettingsRegisteredMsg) {
+        LoadSettings();
+        return 0;
+    } else if (Msg == g_mouseRevealRegisteredMsg) {
+        if (TrayUI_GetStuckMonitor_Original(pThis) == (HMONITOR)wParam) {
+            TrayUI_Unhide_Original(
+                QueryViaVtable(pThis, TrayUI_vftable_ITrayComponentHost), 0, 0);
+        }
     } else if (Msg == g_retryHideRegisteredMsg) {
         void* pTrayUI_IInspectable =
             QueryViaVtableBackwards(pThis, TrayUI_vftable_IInspectable);
@@ -882,35 +1419,36 @@ LRESULT WINAPI TrayUI_WndProc_Hook(void* pThis,
             }
         }
 
-        HMONITOR monitor = TrayUI_GetStuckMonitor_Original(pThis);
-        bool keepShown = ShouldKeepTaskbarShown(monitor);
-
         void* pTrayUI_IInspectable =
             QueryViaVtableBackwards(pThis, TrayUI_vftable_IInspectable);
 
-        bool keptShown = g_taskbarsKeptShown.contains(pTrayUI_IInspectable);
-
-        if (keepShown != keptShown) {
-            Wh_Log(L"> keepShown=%d", keepShown);
-
-            if (keepShown) {
-                g_taskbarsKeptShown[pTrayUI_IInspectable] = hWnd;
-
-                void* pTrayUI_ITrayComponentHost =
-                    QueryViaVtable(pThis, TrayUI_vftable_ITrayComponentHost);
-                TrayUI_Unhide_Original(pTrayUI_ITrayComponentHost, 0, 0);
-            } else {
-                g_taskbarsKeptShown.erase(pTrayUI_IInspectable);
-
-                SetTimer(hWnd, kTrayUITimerHide, 0, nullptr);
-            }
-        }
+        UpdateTaskbarShownState(
+            pTrayUI_IInspectable, hWnd, TrayUI_GetStuckMonitor_Original(pThis),
+            false, [pThis] {
+                TrayUI_Unhide_Original(
+                    QueryViaVtable(pThis, TrayUI_vftable_ITrayComponentHost), 0,
+                    0);
+            });
 
         UpdatePeekZOrder(hWnd);
 
         if (wParam) {
             RemoveProp(hWnd, kUpdateTaskbarStatePendingTickCount);
         }
+    } else if (Msg == g_hideRetryRegisteredMsg) {
+        OnHideRetryTimer(
+            QueryViaVtableBackwards(pThis, TrayUI_vftable_IInspectable), hWnd,
+            TrayUI_GetStuckMonitor_Original(pThis));
+        return 0;
+    } else if (Msg == g_hideDelayElapsedRegisteredMsg) {
+        // Ignore a message for a countdown which was cancelled meanwhile.
+        if (Unschedule(&g_hideDelayDue, hWnd)) {
+            Wh_Log(L"Hide delay elapsed");
+            UpdateTaskbarShownState(
+                QueryViaVtableBackwards(pThis, TrayUI_vftable_IInspectable),
+                hWnd, TrayUI_GetStuckMonitor_Original(pThis), true, [] {});
+        }
+        return 0;
     }
 
     LRESULT ret =
@@ -922,6 +1460,11 @@ LRESULT WINAPI TrayUI_WndProc_Hook(void* pThis,
 using CSecondaryTray_v_WndProc_t = LRESULT(
     WINAPI*)(void* pThis, HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
 CSecondaryTray_v_WndProc_t CSecondaryTray_v_WndProc_Original;
+HMONITOR GetSecondaryTrayMonitor(void* pThis) {
+    return CSecondaryTray_GetMonitor_Original(
+        QueryViaVtable(pThis, CSecondaryTray_vftable_ISecondaryTray));
+}
+
 LRESULT WINAPI CSecondaryTray_v_WndProc_Hook(void* pThis,
                                              HWND hWnd,
                                              UINT Msg,
@@ -934,30 +1477,24 @@ LRESULT WINAPI CSecondaryTray_v_WndProc_Hook(void* pThis,
         if (!g_taskbarsKeptShown.contains(pThis)) {
             SetTimer(hWnd, kTrayUITimerHide, 0, nullptr);
         }
-    } else if (Msg == g_updateTaskbarStateRegisteredMsg) {
-        void* pCSecondaryTray_ISecondaryTray =
-            QueryViaVtable(pThis, CSecondaryTray_vftable_ISecondaryTray);
-
-        HMONITOR monitor =
-            CSecondaryTray_GetMonitor_Original(pCSecondaryTray_ISecondaryTray);
-
-        bool keepShown = ShouldKeepTaskbarShown(monitor);
-
-        bool keptShown = g_taskbarsKeptShown.contains(pThis);
-
-        if (keepShown != keptShown) {
-            Wh_Log(L"> keepShown=%d", keepShown);
-
-            if (keepShown) {
-                g_taskbarsKeptShown[pThis] = hWnd;
-
-                CSecondaryTray__Unhide_Original(pThis, 0, 0);
-            } else {
-                g_taskbarsKeptShown.erase(pThis);
-
-                SetTimer(hWnd, kTrayUITimerHide, 0, nullptr);
-            }
+    } else if (Msg == g_mouseRevealRegisteredMsg) {
+        if (GetSecondaryTrayMonitor(pThis) == (HMONITOR)wParam) {
+            CSecondaryTray__Unhide_Original(pThis, 0, 0);
         }
+    } else if (Msg == g_hideRetryRegisteredMsg) {
+        OnHideRetryTimer(pThis, hWnd, GetSecondaryTrayMonitor(pThis));
+        return 0;
+    } else if (Msg == g_hideDelayElapsedRegisteredMsg) {
+        if (Unschedule(&g_hideDelayDue, hWnd)) {
+            Wh_Log(L"Hide delay elapsed");
+            UpdateTaskbarShownState(
+                pThis, hWnd, GetSecondaryTrayMonitor(pThis), true, [] {});
+        }
+        return 0;
+    } else if (Msg == g_updateTaskbarStateRegisteredMsg) {
+        UpdateTaskbarShownState(
+            pThis, hWnd, GetSecondaryTrayMonitor(pThis), false,
+            [pThis] { CSecondaryTray__Unhide_Original(pThis, 0, 0); });
 
         UpdatePeekZOrder(hWnd);
 
@@ -1329,6 +1866,230 @@ bool ShouldResetToggle() {
            DoesWindowNeedTaskbarSpace(hWnd);
 }
 
+// Mouse reveal. When a show delay or an edge size is set, the mod replaces the
+// Windows edge detection.
+
+void PostToAllTaskbars(UINT msg, WPARAM wParam) {
+    std::unordered_set<HWND> secondaryTaskbarWindows;
+    HWND hWnd = FindTaskbarWindows(&secondaryTaskbarWindows);
+    if (hWnd) {
+        PostMessage(hWnd, msg, wParam, 0);
+    }
+
+    for (HWND hSecondaryWnd : secondaryTaskbarWindows) {
+        PostMessage(hSecondaryWnd, msg, wParam, 0);
+    }
+}
+
+struct EdgeInfo {
+    bool inZone;
+    bool onTaskbarArea;
+    // A point in the middle of the taskbar, next to the cursor.
+    POINT probe;
+};
+
+EdgeInfo GetEdgeInfo(POINT pt, HMONITOR monitor, int edgeSize) {
+    EdgeInfo result{false, false, pt};
+
+    MONITORINFO mi{.cbSize = sizeof(MONITORINFO)};
+    RECT rc{};
+    if (!GetMonitorInfo(monitor, &mi) ||
+        !GetTaskbarRectForMonitor(monitor, &rc) || IsRectEmpty(&rc)) {
+        return result;
+    }
+
+    const RECT& m = mi.rcMonitor;
+    int distance;
+    if (rc.right - rc.left >= rc.bottom - rc.top) {
+        bool top = rc.top + rc.bottom < m.top + m.bottom;
+        distance = top ? pt.y - m.top : m.bottom - 1 - pt.y;
+        int half = (rc.bottom - rc.top) / 2;
+        result.probe.y = top ? m.top + half : m.bottom - half;
+        result.onTaskbarArea = distance < rc.bottom - rc.top;
+    } else {
+        bool left = rc.left + rc.right < m.left + m.right;
+        distance = left ? pt.x - m.left : m.right - 1 - pt.x;
+        int half = (rc.right - rc.left) / 2;
+        result.probe.x = left ? m.left + half : m.right - half;
+        result.onTaskbarArea = distance < rc.right - rc.left;
+    }
+
+    result.inZone = distance < edgeSize;
+    return result;
+}
+
+bool IsTaskbarAtPoint(POINT pt) {
+    HWND hWnd = WindowFromPoint(pt);
+    return hWnd && IsTaskbarWindow(GetAncestor(hWnd, GA_ROOT));
+}
+
+bool IsPrimaryButtonDown();
+bool IsKeyDown(int vk);
+bool IsForegroundFullscreen(HMONITOR monitor);
+
+bool IsInDeadZone(POINT pt, HMONITOR monitor) {
+    if (g_settings.deadZones.empty()) {
+        return false;
+    }
+
+    MONITORINFO mi{.cbSize = sizeof(MONITORINFO)};
+    if (!GetMonitorInfo(monitor, &mi)) {
+        return false;
+    }
+
+    const RECT& m = mi.rcMonitor;
+    bool swapped = GetSystemMetrics(SM_SWAPBUTTON);
+
+    for (const DeadZone& zone : g_settings.deadZones) {
+        int left = pt.x - m.left;
+        int right = m.right - 1 - pt.x;
+        int top = pt.y - m.top;
+        int bottom = m.bottom - 1 - pt.y;
+
+        bool inside = false;
+        switch (zone.side) {
+            case Side::left:
+                inside = left < zone.sizePx;
+                break;
+            case Side::right:
+                inside = right < zone.sizePx;
+                break;
+            case Side::top:
+                inside = top < zone.sizePx;
+                break;
+            case Side::bottom:
+                inside = bottom < zone.sizePx;
+                break;
+            case Side::any:
+                inside = left < zone.sizePx || right < zone.sizePx ||
+                         top < zone.sizePx || bottom < zone.sizePx;
+                break;
+        }
+
+        if (!inside) {
+            continue;
+        }
+
+        bool applies = false;
+        switch (zone.condition) {
+            case DeadZoneCondition::always:
+                applies = true;
+                break;
+            case DeadZoneCondition::leftButton:
+                applies = IsPrimaryButtonDown();
+                break;
+            case DeadZoneCondition::rightButton:
+                applies = IsKeyDown(swapped ? VK_LBUTTON : VK_RBUTTON);
+                break;
+            case DeadZoneCondition::anyButton:
+                applies = IsKeyDown(VK_LBUTTON) || IsKeyDown(VK_RBUTTON) ||
+                          IsKeyDown(VK_MBUTTON);
+                break;
+            case DeadZoneCondition::fullscreen:
+                applies = IsForegroundFullscreen(monitor);
+                break;
+        }
+
+        if (applies &&
+            (zone.programs.empty() ||
+             IsWindowInList(GetForegroundWindow(), zone.programs))) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool ShouldBlockMouseUnhide() {
+    POINT pt;
+    if (g_peekActive || !GetCursorPos(&pt)) {
+        return false;
+    }
+
+    HMONITOR monitor = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+    Config config = GetDelayConfig(monitor);
+    bool deadZone = IsInDeadZone(pt, monitor);
+    if (!deadZone && config.showDelayMs <= 0 && config.edgeSize <= 0) {
+        return false;
+    }
+
+    // Only block revealing a hidden taskbar by the mouse.
+    EdgeInfo edge =
+        GetEdgeInfo(pt, monitor, config.edgeSize > 2 ? config.edgeSize : 2);
+    return edge.inZone && !IsTaskbarAtPoint(edge.probe);
+}
+
+bool IsForegroundFullscreen(HMONITOR monitor) {
+    HWND hWnd = GetForegroundWindow();
+    MONITORINFO mi{.cbSize = sizeof(MONITORINFO)};
+    RECT rect{};
+    return hWnd && hWnd != GetShellWindow() &&
+           !GetProp(hWnd, L"DesktopWindow") &&
+           GetMonitorInfo(monitor, &mi) && GetWindowRect(hWnd, &rect) &&
+           EqualRect(&rect, &mi.rcMonitor);
+}
+
+void MouseRevealTick() {
+    // Only touched by the helper thread.
+    static HMONITOR zoneMonitor;
+    static HMONITOR revealedMonitor;
+    static DWORD enterTime;
+    static bool requested;
+
+    POINT pt;
+    if (!GetCursorPos(&pt)) {
+        return;
+    }
+
+    HMONITOR monitor = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+
+    MONITORINFO mi{.cbSize = sizeof(MONITORINFO)};
+    GetMonitorInfo(monitor, &mi);
+    const RECT& m = mi.rcMonitor;
+    if (!revealedMonitor && pt.x - m.left > 64 && m.right - pt.x > 64 &&
+        pt.y - m.top > 64 && m.bottom - pt.y > 64) {
+        zoneMonitor = nullptr;
+        return;
+    }
+
+    Config config = GetDelayConfig(monitor);
+    bool enabled = config.showDelayMs > 0 || config.edgeSize > 0;
+
+    EdgeInfo edge{};
+    if (enabled || revealedMonitor) {
+        edge = GetEdgeInfo(pt, monitor,
+                           config.edgeSize > 0 ? config.edgeSize : 2);
+    }
+
+    // Ask to hide again once the mouse leaves a taskbar which we revealed.
+    if (revealedMonitor &&
+        (monitor != revealedMonitor || !edge.onTaskbarArea)) {
+        revealedMonitor = nullptr;
+        PostToAllTaskbars(g_retryHideRegisteredMsg, 0);
+    }
+
+    // A dead zone also restarts the show delay.
+    if (!enabled || !edge.inZone || g_peekActive ||
+        IsInDeadZone(pt, monitor)) {
+        zoneMonitor = nullptr;
+        return;
+    }
+
+    if (zoneMonitor != monitor) {
+        zoneMonitor = monitor;
+        enterTime = GetTickCount();
+        requested = false;
+    }
+
+    if (!requested &&
+        GetTickCount() - enterTime >= (DWORD)config.showDelayMs &&
+        !IsForegroundFullscreen(monitor)) {
+        requested = true;
+        revealedMonitor = monitor;
+        PostToAllTaskbars(g_mouseRevealRegisteredMsg, (WPARAM)monitor);
+    }
+}
+
 void CALLBACK PeekTimerProc(HWND, UINT, UINT_PTR, DWORD) {
     // Only touched by the helper thread.
     static DWORD downSince;
@@ -1371,6 +2132,16 @@ void CALLBACK PeekTimerProc(HWND, UINT, UINT_PTR, DWORD) {
     }
 
     RetryHideAfterNotification();
+    MouseRevealTick();
+    PostDueHideMessages();
+
+    // Re-check regularly, so that a missed window event or message can't leave
+    // the taskbar in a wrong state.
+    static DWORD lastCheck;
+    if (GetTickCount() - lastCheck >= 2000) {
+        lastCheck = GetTickCount();
+        AdjustAllTaskbarsIfNotPending();
+    }
 }
 
 DWORD WINAPI WinEventHookThread(LPVOID lpThreadParameter) {
@@ -1719,7 +2490,138 @@ DWORD LoadMilliseconds(PCWSTR name) {
     return value < 0 ? 0 : value > 600000 ? 600000 : value;
 }
 
+// The value of an optional feature, 0 if disabled.
+int LoadOptional(PCWSTR enabledName, PCWSTR valueName) {
+    return Wh_GetIntSetting(enabledName) ? (int)LoadMilliseconds(valueName) : 0;
+}
+
+std::wstring LoadListString(PCWSTR format, int index) {
+    PCWSTR value = Wh_GetStringSetting(format, index);
+    std::wstring result = value;
+    Wh_FreeStringSetting(value);
+    ToUpper(&result);
+    return result;
+}
+
+Overrides LoadOverrides(PCWSTR list, int i) {
+    Overrides o;
+
+    PCWSTR mode = Wh_GetStringSetting(L"%s[%d].mode", list, i);
+    o.mode = wcscmp(mode, L"intersected") == 0 ? (int)Mode::intersected
+             : wcscmp(mode, L"maximized") == 0 ? (int)Mode::maximized
+             : wcscmp(mode, L"never") == 0     ? (int)Mode::never
+                                               : -1;
+    Wh_FreeStringSetting(mode);
+
+    o.hideDelayMs = Wh_GetIntSetting(L"%s[%d].hideDelayMs", list, i);
+    o.showDelayMs = Wh_GetIntSetting(L"%s[%d].showDelayMs", list, i);
+    o.thresholdPx = Wh_GetIntSetting(L"%s[%d].thresholdPx", list, i);
+    return o;
+}
+
+void LoadDeadZones() {
+    g_settings.deadZones.clear();
+    if (!Wh_GetIntSetting(L"deadZones.enabled")) {
+        return;
+    }
+
+    for (int i = 0;; i++) {
+        DeadZone zone;
+        zone.sizePx = Wh_GetIntSetting(L"deadZones.list[%d].sizePx", i);
+        if (zone.sizePx <= 0) {
+            break;
+        }
+
+        std::wstring side = LoadListString(L"deadZones.list[%d].side", i);
+        zone.side = side == L"LEFT"     ? Side::left
+                    : side == L"TOP"    ? Side::top
+                    : side == L"BOTTOM" ? Side::bottom
+                    : side == L"ANY"    ? Side::any
+                                        : Side::right;
+
+        std::wstring condition =
+            LoadListString(L"deadZones.list[%d].condition", i);
+        zone.condition =
+            condition == L"ALWAYS"        ? DeadZoneCondition::always
+            : condition == L"RIGHTBUTTON" ? DeadZoneCondition::rightButton
+            : condition == L"ANYBUTTON"   ? DeadZoneCondition::anyButton
+            : condition == L"FULLSCREEN"  ? DeadZoneCondition::fullscreen
+                                          : DeadZoneCondition::leftButton;
+
+        std::wstring program =
+            LoadListString(L"deadZones.list[%d].program", i);
+        if (!program.empty()) {
+            zone.programs.insert(std::move(program));
+        }
+
+        g_settings.deadZones.push_back(std::move(zone));
+    }
+}
+
+void LoadAdvancedSettings() {
+    LoadDeadZones();
+
+
+    g_settings.hideDelayMs =
+        LoadOptional(L"hideDelay.enabled", L"hideDelay.delayMs");
+    g_settings.showDelayMs =
+        LoadOptional(L"showDelay.enabled", L"showDelay.delayMs");
+    g_settings.edgeSize = LoadOptional(L"mouseSensitivity.enabled",
+                                       L"mouseSensitivity.edgeSize");
+    if (g_settings.edgeSize > 64) {
+        g_settings.edgeSize = 64;
+    }
+    g_settings.thresholdPx =
+        LoadOptional(L"threshold.enabled", L"threshold.thresholdPx");
+    g_settings.allDesktops =
+        SettingEquals(L"virtualDesktops.mode", L"allDesktops");
+
+    // Log the monitor IDs to help with the configuration.
+    EnumDisplayMonitors(
+        nullptr, nullptr,
+        [](HMONITOR monitor, HDC, LPRECT, LPARAM) -> BOOL {
+            Wh_Log(L"Monitor ID: %s", GetMonitorId(monitor).c_str());
+            return TRUE;
+        },
+        0);
+
+    g_settings.monitors.clear();
+    if (Wh_GetIntSetting(L"monitors.enabled")) {
+        for (int i = 0;; i++) {
+            std::wstring id = LoadListString(L"monitors.list[%d].id", i);
+            if (id.empty()) {
+                break;
+            }
+
+            Overrides o = LoadOverrides(L"monitors.list", i);
+            o.edgeSize = Wh_GetIntSetting(L"monitors.list[%d].edgeSize", i);
+            if (o.edgeSize > 64) {
+                o.edgeSize = 64;
+            }
+            g_settings.monitors.emplace_back(std::move(id), o);
+        }
+    }
+
+    g_settings.profiles.clear();
+    g_settings.profilePrograms.clear();
+    if (Wh_GetIntSetting(L"profiles.enabled")) {
+        for (int i = 0;; i++) {
+            std::wstring program =
+                LoadListString(L"profiles.list[%d].program", i);
+            if (program.empty()) {
+                break;
+            }
+
+            g_settings.profilePrograms.insert(program);
+            g_settings.profiles[program] = LoadOverrides(L"profiles.list", i);
+        }
+    }
+}
+
 void LoadSettings() {
+    LoadAdvancedSettings();
+
+
     g_settings.mode = SettingEquals(L"autoHide.mode", L"maximized")
                           ? Mode::maximized
                       : SettingEquals(L"autoHide.mode", L"never")
@@ -1843,7 +2745,12 @@ void Wh_ModSettingsChanged() {
         }
     }
 
-    LoadSettings();
+    HWND hTaskbarWnd = FindCurrentProcessTaskbarWnd();
+    if (hTaskbarWnd) {
+        SendMessage(hTaskbarWnd, g_reloadSettingsRegisteredMsg, 0, 0);
+    } else {
+        LoadSettings();
+    }
 
     {
         std::lock_guard<std::mutex> guard(g_flashMutex);
