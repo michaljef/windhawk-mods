@@ -12,14 +12,21 @@ Mods are developed and maintained separately, with each having its own source co
 
 <sub>`taskbar-autohide-universal` · v1.0 · Windows · x86-64</sub>
 
-A combined taskbar modification bringing several auto-hide improvements into a single mod.
+A comprehensive taskbar modification combining four existing functionalities with additional customization options, bringing greater control over Windows taskbar visibility and behavior.
 
 **Features**
 
 - **Smart auto-hide** – Automatically hides the taskbar only when a window needs the additional screen space, such as maximized, fullscreen or overlapping windows.
 - **Notification handling** – Automatically re-hides the taskbar after background application notifications, with configurable delays and an option to exclude important applications.
-- **Keyboard shortcut** – Temporarily displays the taskbar above other windows, including fullscreen applications. Supports both hold and toggle modes.
+- **Keyboard shortcut** – Temporarily displays the taskbar above other windows, including fullscreen applications. Supports both hold and toggle modes, with optional automatic toggle reset when interacting with windows that need the screen space.
 - **Animation speed** – Customizes the taskbar auto-hide animation speed and frame rate.
+- **Visibility timing** – Configurable hide and show delays, allowing finer control over when the taskbar appears and disappears.
+- **Mouse sensitivity** – Adjusts how easily the taskbar is revealed when moving the cursor to the screen edge.
+- **Overlap tolerance** – Ignores windows that only slightly overlap the taskbar, preventing unnecessary hiding.
+- **Dead zones** – Defines screen-edge areas where mouse movement does not reveal the taskbar, with configurable conditions and application-specific rules.
+- **Per-monitor settings** – Configures individual taskbar behavior for different monitors.
+- **Application profiles** – Overrides general and monitor-specific settings for individual applications, including visibility modes, overlap tolerance and timing.
+- **Virtual desktops** – Option to apply the modification across all virtual desktops.
 
 **Preview**
 
@@ -38,17 +45,34 @@ A combined taskbar modification bringing several auto-hide improvements into a s
 - Notification handling reacts to flashing application windows, not Windows toast notifications.
 - A hidden taskbar cannot display a flashing application button.
 - The keyboard shortcut might not work while an elevated application is focused.
+- Monitor-specific settings are matched using a part of the monitor ID. These IDs are available in the mod log.
+- Application profiles take precedence over monitor settings, while individual inherited values fall back to the general configuration.
 
 **Credits and licensing**
 
-This mod combines and extends functionality from three existing projects:
+This mod is a modified, combined fork of three existing projects, extended with additional functionality and configuration options.
 
 | Component | Original project | Author |
 | --- | --- | --- |
 | Smart auto-hide | [Taskbar auto-hide when maximized](https://windhawk.net/mods/taskbar-auto-hide-when-maximized) | [m417z](https://github.com/m417z) |
 | Notification handling | [Better Taskbar Autohide](https://windhawk.net/mods/taskbar-autohide-better) | [Cirn09](https://github.com/Cirn09) |
 | Animation speed | [Taskbar auto-hide speed](https://windhawk.net/mods/taskbar-auto-hide-speed) | [m417z](https://github.com/m417z) |
-| Keyboard shortcut | Original implementation | michaljef |
+
+The following functionality was newly implemented as part of this modification:
+
+- Keyboard shortcut with hold and toggle modes, including automatic toggle reset.
+- Configurable hide and show delays.
+- Mouse reveal sensitivity.
+- Dead zones with configurable conditions and application-specific rules.
+- Overlap tolerance.
+- Per-monitor settings.
+- Application profiles.
+- Option to apply settings across all virtual desktops.
+- Configurable list of important applications for notification handling.
+
+Additional modifications include unified settings, reworked notification timing to prevent flickering and removal of support for the legacy ExplorerPatcher taskbar.
+
+Developed by [michaljef](https://michaljef.pages.dev), with assistance from **Claude Sonnet** and **Claude Code** by Anthropic.
 
 The combined work is distributed under the **GNU General Public License v3.0 (GPL-3.0)**.
 
@@ -80,4 +104,4 @@ Each mod has its own source file and can be installed independently.
 
 Licensing may differ between individual mods depending on their original sources and contributions.
 
-Refer to the individual mod documentation and source files for applicable licenses and copyright notices
+Refer to the individual mod documentation and source files for applicable licenses and copyright notices.
