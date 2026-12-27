@@ -38,6 +38,8 @@ A comprehensive taskbar modification combining four existing functionalities wit
 
 ![Animation speed](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Autohide-Speed.webp)
 
+![Deadzone](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Deadzone.webp)
+
 **Notes**
 
 - Disable the original *Taskbar auto-hide when maximized*, *Better Taskbar Autohide* and *Taskbar auto-hide speed* mods before enabling this one. They conflict with this modification.
