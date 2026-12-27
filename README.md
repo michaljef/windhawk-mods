@@ -10,7 +10,7 @@ Mods are developed and maintained separately, with each having its own source co
 
 ### 01. Smart Taskbar Auto-hide
 
-<sub>`taskbar-autohide-universal` · v1.0 · Windows · x86-64</sub>
+<sub>`taskbar-autohide-universal` · v1.1 · Windows · x86-64</sub>
 
 A comprehensive taskbar modification combining four existing functionalities with additional customization options, bringing greater control over Windows taskbar visibility and behavior.
 
