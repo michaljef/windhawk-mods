@@ -56,14 +56,20 @@ One mod for four things around the taskbar.
 The taskbar hides only when a window needs the space: maximized, fullscreen or
 overlapping the taskbar. Otherwise it stays visible.
 
+![Smart auto-hide](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Autohide.webp)
+
 ## Notifications
 When a background window flashes, Windows keeps the taskbar shown until you
 switch to that app. This mod can hide it again after a delay, or keep it hidden
 altogether. Apps you mark as important keep it shown, as before.
 
+![Notification handling](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Notification-Autohide.webp)
+
 ## Keyboard shortcut
 Shows the taskbar above all windows, including fullscreen ones, either while the
 keys are held or as a toggle.
+
+![Keyboard shortcut](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Shortcut-Preview.webp)
 
 In toggle mode, the taskbar can turn itself off again, GNOME-like: by default
 as soon as you switch to, click or drop something on a window that needs the
@@ -72,6 +78,8 @@ space. Working in a window which doesn't reach the taskbar keeps it shown.
 ## Animation speed
 Optionally makes the taskbar slide faster or slower, with a custom frame rate.
 Disabled by default.
+
+![Animation speed](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Autohide-Speed.webp)
 
 ## Timing and mouse (optional)
 * **Hide delay** waits before an automatic hide, and is cancelled if the
@@ -86,6 +94,8 @@ Areas where the mouse doesn't reveal the taskbar. Each rule is a strip along a
 screen side, a condition and optionally the active application. For example, the
 right 10 px while the left button is held keeps the taskbar away while dragging
 a scroll bar. The keyboard shortcut and notifications aren't affected.
+
+![Deadzone](https://raw.githubusercontent.com/michaljef/windhawk-mods/refs/heads/main/assets/Deadzone.webp)
 
 ## Monitors and applications (optional)
 Both can override the general settings, with application profiles taking
