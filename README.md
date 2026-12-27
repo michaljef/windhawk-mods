@@ -17,7 +17,7 @@ A comprehensive taskbar modification combining four existing functionalities wit
 **Features**
 
 - **Smart auto-hide** – Automatically hides the taskbar only when a window needs the additional screen space, such as maximized, fullscreen or overlapping windows.
-- **Notification handling** – Automatically re-hides the taskbar after background application notifications, with configurable delays and an option to exclude important applications.
+- **Notification handling** – Automatically re-hides the taskbar after background application notifications, with configurable delays and an option to exclude important applications, or keep it hidden,
 - **Keyboard shortcut** – Temporarily displays the taskbar above other windows, including fullscreen applications. Supports both hold and toggle modes, with optional automatic toggle reset when interacting with windows that need the screen space.
 - **Animation speed** – Customizes the taskbar auto-hide animation speed and frame rate.
 - **Visibility timing** – Configurable hide and show delays, allowing finer control over when the taskbar appears and disappears.
